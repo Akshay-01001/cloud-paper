@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --border: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --border: oklch(1 0 0 / 10%);
+    --ring: oklch(0.556 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-ring: var(--ring);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply min-h-screen bg-background text-foreground antialiased;
+    }
+}
+
+@layer components {
+    .tiptap > * + * {
+        @apply mt-3;
+    }
+    .tiptap h1 {
+        @apply text-3xl font-bold;
+    }
+    .tiptap h2 {
+        @apply text-2xl font-semibold;
+    }
+    .tiptap h3 {
+        @apply text-xl font-semibold;
+    }
+    .tiptap ul {
+        @apply list-disc pl-6;
+    }
+    .tiptap ol {
+        @apply list-decimal pl-6;
+    }
+    .tiptap blockquote {
+        @apply border-l-4 border-border pl-4 text-muted-foreground;
+    }
+    .tiptap code {
+        @apply rounded bg-muted px-1 py-0.5 font-mono text-sm;
+    }
+    .tiptap pre {
+        @apply rounded-md bg-muted p-4 font-mono text-sm;
+    }
+    .tiptap pre code {
+        @apply bg-transparent p-0;
+    }
+    .tiptap a {
+        @apply text-primary underline underline-offset-4;
+    }
+    .tiptap hr {
+        @apply border-border;
+    }
+    .tiptap img {
+        @apply max-w-full rounded-md;
+    }
+    .tiptap img.ProseMirror-selectednode {
+        @apply ring-2 ring-ring;
+    }
+    .tiptap mark {
+        @apply rounded-sm px-0.5;
+    }
+
+    .tiptap ul[data-type="taskList"] {
+        @apply list-none pl-0;
+    }
+    .tiptap ul[data-type="taskList"] li {
+        @apply flex items-start gap-2;
+    }
+    .tiptap ul[data-type="taskList"] li > label {
+        @apply mt-1 select-none;
+    }
+    .tiptap ul[data-type="taskList"] li > div {
+        @apply flex-1;
+    }
+
+    .tiptap table {
+        @apply w-full table-fixed border-collapse overflow-hidden;
+    }
+    .tiptap td,
+    .tiptap th {
+        @apply relative border border-border px-2 py-1 align-top;
+    }
+    .tiptap th {
+        @apply bg-muted text-left font-semibold;
+    }
+    .tiptap .selectedCell::after {
+        @apply pointer-events-none absolute inset-0 bg-primary/10 content-[''];
+    }
+    .tiptap .column-resize-handle {
+        @apply pointer-events-none absolute top-0 -right-0.5 bottom-0 w-1 bg-primary;
+    }
+    .tiptap .tableWrapper {
+        @apply overflow-x-auto;
+    }
+    .resize-cursor {
+        cursor: col-resize;
+    }
+
+    .tiptap p.is-editor-empty:first-child::before {
+        content: attr(data-placeholder);
+        @apply pointer-events-none float-left h-0 text-muted-foreground;
+    }
+
+    .collaboration-carets__caret {
+        @apply pointer-events-none relative -mx-px border-x break-normal;
+    }
+    .collaboration-carets__label {
+        @apply absolute -top-5 -left-px rounded-sm px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white select-none;
+    }
+}
