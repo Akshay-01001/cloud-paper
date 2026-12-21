@@ -1,12 +1,108 @@
-import Editor from "./components/Editor/Editor";
+import { useEffect, useState } from "react";
+import { SignInPage } from "@/pages/auth/SignInPage";
+import { SignUpPage } from "@/pages/auth/SignUpPage";
+import { EditorPage } from "@/pages/editor/EditorPage";
+import { HomePage } from "@/pages/marketing/HomePage";
+
+const APP_PATHS = new Set(["/", "/sign-in", "/sign-up", "/editor"]);
+
+function normalizePath(pathname: string) {
+    if (pathname.length > 1 && pathname.endsWith("/")) {
+        return pathname.slice(0, -1);
+    }
+    return pathname || "/";
+}
+
+function getPathname() {
+    return typeof window === "undefined"
+        ? "/"
+        : normalizePath(window.location.pathname);
+}
 
 export default function App() {
-    return (
-        <main className="mx-auto w-full max-w-3xl px-6 py-16">
-            <h1 className="mb-6 text-2xl font-semibold tracking-tight">
-                Cloud-Paper
-            </h1>
-            <Editor />
-        </main>
-    );
+    const [pathname, setPathname] = useState(getPathname);
+
+    useEffect(() => {
+        const handlePopState = () => {
+            setPathname(getPathname());
+        };
+
+        const handleClick = (event: MouseEvent) => {
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            const target = event.target;
+            if (!(target instanceof Element)) {
+                return;
+            }
+
+            const anchor = target.closest("a[href]");
+            if (!(anchor instanceof HTMLAnchorElement)) {
+                return;
+            }
+
+            if (anchor.hasAttribute("download")) {
+                return;
+            }
+
+            if (anchor.target && anchor.target !== "_self") {
+                return;
+            }
+
+            const url = new URL(anchor.href);
+            if (url.origin !== window.location.origin) {
+                return;
+            }
+
+            const nextPath = normalizePath(url.pathname);
+            if (!APP_PATHS.has(nextPath)) {
+                return;
+            }
+
+            const currentPath = getPathname();
+            if (nextPath === currentPath && url.hash) {
+                return;
+            }
+
+            if (nextPath === currentPath && !url.hash) {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+            }
+
+            event.preventDefault();
+            window.history.pushState({}, "", `${nextPath}${url.hash}`);
+            setPathname(nextPath);
+            window.scrollTo({ top: 0, behavior: "instant" });
+        };
+
+        window.addEventListener("popstate", handlePopState);
+        document.addEventListener("click", handleClick);
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+            document.removeEventListener("click", handleClick);
+        };
+    }, []);
+
+    if (pathname === "/sign-up") {
+        return <SignUpPage />;
+    }
+
+    if (pathname === "/sign-in") {
+        return <SignInPage />;
+    }
+
+    if (pathname === "/editor") {
+        return <EditorPage />;
+    }
+
+    return <HomePage />;
 }

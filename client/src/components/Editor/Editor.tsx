@@ -2,11 +2,13 @@ import { useState } from "react";
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import { EditorContent } from "@tiptap/react";
 import type * as Y from "yjs";
+import { EditorToolbar } from "@/components/Editor/toolbar/EditorToolbar";
 import { useCollaboration } from "../../hooks/useCollaboration";
 import { useDocumentEditor } from "../../hooks/useEditor";
+import { theme } from "../../theme";
 import type { CollaborationUser } from "../../utils/extensions";
 
-const COLORS = ["#f97316", "#22c55e", "#3b82f6", "#a855f7", "#ec4899"];
+const COLORS = Object.values(theme.palette.avatars);
 
 function createGuestUser(): CollaborationUser {
     const id = Math.floor(Math.random() * 1000);
@@ -33,7 +35,13 @@ export default function Editor({
                     user={user}
                 />
             ) : (
-                <div className="min-h-64 rounded-lg border border-border bg-card" />
+                <div className="flex flex-col gap-4">
+                    <div
+                        className="h-11 w-full rounded-xl border border-border bg-surface"
+                        aria-hidden="true"
+                    />
+                    <div className="min-h-[520px] rounded-2xl border border-border bg-surface" />
+                </div>
             )}
         </div>
     );
@@ -55,5 +63,10 @@ function CollaborativeEditor({
         placeholder: "Start writing…",
     });
 
-    return <EditorContent editor={editor} />;
+    return (
+        <div className="flex flex-col gap-4">
+            <EditorToolbar editor={editor} />
+            <EditorContent editor={editor} />
+        </div>
+    );
 }

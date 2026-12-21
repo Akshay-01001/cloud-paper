@@ -1,47 +1,199 @@
 @import "tailwindcss";
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --border: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
+    --bg: #f6f3ee;
+    --surface: #ffffff;
+    --surface-muted: #f0ece3;
+    --surface-raised: #fbf8ff;
+    --header: #ffffff;
+    --input: #f6f3ee;
+    --border: #e0ddd8;
+    --border-subtle: #f4efeb;
+    --ink: #1c1b21;
+    --ink-muted: #6b656e;
+    --ink-faint: #8e8d91;
+    --primary: #5e3cdb;
+    --primary-hover: #4a32ac;
+    --primary-subtle: #eee9fd;
+    --primary-soft: #fbf8ff;
+    --on-primary: #ffffff;
+    --accent: #c23b66;
+    --accent-subtle: #fde9e2;
+    --warning: #e3572f;
+    --warning-subtle: #fde9e2;
+    --rust: #ad3e10;
+    --success: #185e3b;
+    --success-subtle: #ddf3e6;
+    --success-chip: #dbf1e4;
+    --danger: #9e201a;
+    --danger-subtle: #fce4e4;
+    --teal: #0e7466;
+    --selected: #eee9fd;
+    --highlight-quote: #ffe2d0;
+    --comment-quote: #f0ece3;
+    --overlay: rgba(28, 27, 33, 0.45);
+    --inverse: #1d1a23;
+    --inverse-card: #26232c;
+    --brand-panel: #5e3cdb;
+
+    /* Palette */
+    --avatar-you: #5e3cdb;
+    --avatar-priya: #c23b66;
+    --avatar-arjun: #0e7466;
+    --avatar-neha: #7a35c4;
+
+    --text-default: #1c1b21;
+    --text-gray: #6b656e;
+    --text-purple: #5e3cdb;
+    --text-rust: #ad3e10;
+    --text-teal: #0e7466;
+    --text-pink: #c23b66;
+
+    --highlight-none: #ffffff;
+    --highlight-peach: #ffe2d0;
+    --highlight-purple: #e3dcfd;
+    --highlight-green: #d3f2e2;
+    --highlight-yellow: #fff1b8;
+    --highlight-blue: #d6e8fc;
+
+    --highlight-dark-peach: #4e2a1c;
+    --highlight-dark-purple: #3a2e6b;
+
+    --diff-added-bg: #ddf3e6;
+    --diff-added-text: #185e3b;
+    --diff-removed-bg: #fce4e4;
+    --diff-removed-text: #9e201a;
+
+    /* Semantic aliases */
+    --background: var(--bg);
+    --foreground: var(--ink);
+    --card: var(--surface);
+    --card-foreground: var(--ink);
+    --muted: var(--surface-muted);
+    --muted-foreground: var(--ink-muted);
+    --ring: var(--primary);
+    --primary-foreground: var(--on-primary);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --ring: oklch(0.556 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
+    --bg: #120f16;
+    --surface: #191621;
+    --surface-muted: #251f2d;
+    --surface-raised: #292146;
+    --header: #191621;
+    --input: #120f16;
+    --border: #302c3a;
+    --border-subtle: #251f2d;
+    --ink: #f1eef7;
+    --ink-muted: #a9a2b2;
+    --ink-faint: #787580;
+    --primary: #6d49e7;
+    --primary-hover: #7b5aee;
+    --primary-subtle: #292146;
+    --primary-soft: #3a2e6b;
+    --on-primary: #ffffff;
+    --accent: #c23b66;
+    --accent-subtle: #4e2a1c;
+    --warning: #e2947c;
+    --warning-subtle: #3a1f16;
+    --rust: #e2947c;
+    --success: #1b6c63;
+    --success-subtle: #1b6c63;
+    --danger: #c23b66;
+    --danger-subtle: #4e2a1c;
+    --teal: #0e7466;
+    --selected: #292146;
+    --highlight-quote: #4e2a1c;
+    --comment-quote: #4e2a1c;
+    --overlay: rgba(18, 15, 22, 0.72);
+    --inverse: #3a1f16;
+    --inverse-card: #191621;
+    --brand-panel: #3a1f16;
 }
 
 @theme inline {
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-surface-raised: var(--surface-raised);
+    --color-header: var(--header);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
+    --color-ink: var(--ink);
+    --color-ink-muted: var(--ink-muted);
+    --color-ink-faint: var(--ink-faint);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-subtle: var(--primary-subtle);
+    --color-primary-soft: var(--primary-soft);
+    --color-on-primary: var(--on-primary);
+    --color-accent: var(--accent);
+    --color-accent-subtle: var(--accent-subtle);
+    --color-warning: var(--warning);
+    --color-warning-subtle: var(--warning-subtle);
+    --color-rust: var(--rust);
+    --color-success: var(--success);
+    --color-success-subtle: var(--success-subtle);
+    --color-success-chip: var(--success-chip);
+    --color-danger: var(--danger);
+    --color-danger-subtle: var(--danger-subtle);
+    --color-teal: var(--teal);
+    --color-selected: var(--selected);
+    --color-highlight-quote: var(--highlight-quote);
+    --color-comment-quote: var(--comment-quote);
+    --color-overlay: var(--overlay);
+    --color-inverse: var(--inverse);
+    --color-inverse-card: var(--inverse-card);
+    --color-brand-panel: var(--brand-panel);
+
+    --color-avatar-you: var(--avatar-you);
+    --color-avatar-priya: var(--avatar-priya);
+    --color-avatar-arjun: var(--avatar-arjun);
+    --color-avatar-neha: var(--avatar-neha);
+
+    --color-text-default: var(--text-default);
+    --color-text-gray: var(--text-gray);
+    --color-text-purple: var(--text-purple);
+    --color-text-rust: var(--text-rust);
+    --color-text-teal: var(--text-teal);
+    --color-text-pink: var(--text-pink);
+
+    --color-highlight-none: var(--highlight-none);
+    --color-highlight-peach: var(--highlight-peach);
+    --color-highlight-purple: var(--highlight-purple);
+    --color-highlight-green: var(--highlight-green);
+    --color-highlight-yellow: var(--highlight-yellow);
+    --color-highlight-blue: var(--highlight-blue);
+    --color-highlight-dark-peach: var(--highlight-dark-peach);
+    --color-highlight-dark-purple: var(--highlight-dark-purple);
+
+    --color-diff-added-bg: var(--diff-added-bg);
+    --color-diff-added-text: var(--diff-added-text);
+    --color-diff-removed-bg: var(--diff-removed-bg);
+    --color-diff-removed-text: var(--diff-removed-text);
+
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
-    --color-border: var(--border);
     --color-ring: var(--ring);
-    --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
 }
 
 @layer base {
     * {
         @apply border-border;
+    }
+    html {
+        scroll-behavior: smooth;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
     }
     body {
         @apply min-h-screen bg-background text-foreground antialiased;
@@ -80,7 +232,7 @@
         @apply bg-transparent p-0;
     }
     .tiptap a {
-        @apply text-primary underline underline-offset-4;
+        @apply text-primary underline underline-offset-4 hover:text-primary-hover;
     }
     .tiptap hr {
         @apply border-border;
@@ -92,7 +244,7 @@
         @apply ring-2 ring-ring;
     }
     .tiptap mark {
-        @apply rounded-sm px-0.5;
+        @apply rounded-sm bg-highlight-quote px-0.5;
     }
 
     .tiptap ul[data-type="taskList"] {
@@ -140,6 +292,6 @@
         @apply pointer-events-none relative -mx-px border-x break-normal;
     }
     .collaboration-carets__label {
-        @apply absolute -top-5 -left-px rounded-sm px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white select-none;
+        @apply absolute -top-5 -left-px rounded-sm px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-on-primary select-none;
     }
 }

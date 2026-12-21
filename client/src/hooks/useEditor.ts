@@ -30,7 +30,7 @@ export function useDocumentEditor({
             editable,
             editorProps: {
                 attributes: {
-                    class: "tiptap min-h-64 rounded-lg border border-border bg-card p-4 leading-7 focus:outline-none focus:ring-2 focus:ring-ring",
+                    class: "tiptap min-h-[520px] rounded-2xl border border-border bg-surface px-6 py-8 sm:px-10 sm:py-10 leading-7 text-ink shadow-xs focus:outline-none focus:ring-2 focus:ring-ring/40",
                 },
             },
         },

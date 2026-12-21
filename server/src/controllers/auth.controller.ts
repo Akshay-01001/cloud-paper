@@ -5,6 +5,7 @@ import {
     type UserDocument,
 } from "../models/user.model.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
+import { createSession } from "../utils/session.js";
 import {
     loginSchema,
     registerSchema,
@@ -47,6 +48,8 @@ export async function credentialRegister(req: Request, res: Response) {
             provider: AuthProvider.email,
         });
 
+        await createSession(req, res, user._id.toString());
+
         res.status(201).json({ user: serializeUser(user) });
     } catch (err) {
         const isDuplicateEmail =
@@ -88,6 +91,8 @@ export async function credentialLogin(req: Request, res: Response) {
             res.status(401).json({ error: "Invalid email or password." });
             return;
         }
+
+        await createSession(req, res, user._id.toString());
 
         res.status(200).json({ user: serializeUser(user) });
     } catch (err) {

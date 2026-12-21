@@ -28,6 +28,7 @@ services:
             PORT: 5000
             CLIENT_URL: http://localhost:5173
             MONGODB_URI: mongodb://mongodb:27017/cloud-paper
+            JWT_SECRET: dev-jwt-secret-change-in-prod
         depends_on:
             mongodb:
                 condition: service_healthy
