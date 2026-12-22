@@ -18,7 +18,7 @@ Services:
 - Client: `http://localhost:5173`
 - Server API: `http://localhost:5000`
 - Collab WebSocket: `ws://localhost:1234`
-- MongoDB: `mongodb://localhost:27017/cloud-paper`
+- PostgreSQL: `postgresql://postgres:postgres@localhost:5433/cloud_paper`
 
 ## Running Locally
 

@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import bcrypt from "bcrypt";
 import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { SessionModel } from "../models/session.model.js";
+import { db } from "../config/db.js";
+import { sessionsTable } from "../schema/session.js";
 
 export const SESSION_COOKIE = "session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -36,7 +37,7 @@ export async function createSession(
     const token = signJwtToken(userId);
     const tokenHash = await hashToken(token);
 
-    await SessionModel.create({
+    await db.insert(sessionsTable).values({
         userId,
         tokenHash,
         userAgent: req.get("user-agent") ?? null,

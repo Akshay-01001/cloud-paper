@@ -1,10 +1,21 @@
-import mongoose from "mongoose";
+import "dotenv/config";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import * as schema from "../schema/schema.js";
 
-export async function connectDB(): Promise<typeof mongoose> {
-    const uri = process.env.MONGODB_URI;
-    if (!uri) {
-        throw new Error("MONGODB_URI is not set in server/.env");
+const connectionString = process.env.DATABASE_URL;
+
+export const pool = new Pool({
+    connectionString,
+    max: 10,
+});
+
+export const db = drizzle(pool, { schema });
+
+export async function connectDB(): Promise<void> {
+    if (!process.env.DATABASE_URL) {
+        throw new Error("DATABASE_URL is not set in server/.env");
     }
 
-    return mongoose.connect(uri, { maxPoolSize: 10 });
+    await pool.query("SELECT 1");
 }

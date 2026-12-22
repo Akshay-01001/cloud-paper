@@ -12,6 +12,7 @@ export interface IUser {
     email: string;
     provider: "email" | "google";
     avatar: string;
+    isVerified: boolean;
     createdAt: string;
     updatedAt: string;
 }

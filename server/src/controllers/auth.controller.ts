@@ -1,9 +1,7 @@
+import { eq } from "drizzle-orm";
 import type { Request, Response } from "express";
-import {
-    AuthProvider,
-    UserModel,
-    type UserDocument,
-} from "../models/user.model.js";
+import { db } from "../config/db.js";
+import { AuthProvider, usersTable, type User } from "../schema/user.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import { createSession } from "../utils/session.js";
 import {
@@ -12,13 +10,14 @@ import {
     validateBody,
 } from "../validations/auth.validation.js";
 
-function serializeUser(user: UserDocument) {
+function serializeUser(user: User) {
     return {
-        id: user._id.toString(),
+        id: user.id,
         name: user.name,
         email: user.email,
         provider: user.provider,
         avatar: user.avatar,
+        isVerified: user.isVerified,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
     };
@@ -32,7 +31,12 @@ export async function credentialRegister(req: Request, res: Response) {
             return;
         }
 
-        const existingUser = await UserModel.findOne({ email: value.email });
+        const [existingUser] = await db
+            .select({ id: usersTable.id })
+            .from(usersTable)
+            .where(eq(usersTable.email, value.email))
+            .limit(1);
+
         if (existingUser) {
             res.status(409).json({
                 error: "An account with this email already exists.",
@@ -41,31 +45,22 @@ export async function credentialRegister(req: Request, res: Response) {
         }
 
         const hashedPassword = await hashPassword(value.password);
-        const user = await UserModel.create({
-            name: value.name,
-            email: value.email,
-            password: hashedPassword,
-            provider: AuthProvider.email,
-        });
+        const [user] = await db
+            .insert(usersTable)
+            .values({
+                name: value.name,
+                email: value.email,
+                password: hashedPassword,
+                provider: AuthProvider.email,
+            })
+            .returning();
 
-        await createSession(req, res, user._id.toString());
+        await createSession(req, res, user.id);
 
         res.status(201).json({ user: serializeUser(user) });
     } catch (err) {
-        const isDuplicateEmail =
-            typeof err === "object" &&
-            err !== null &&
-            "code" in err &&
-            err.code === 11000;
-        if (isDuplicateEmail) {
-            res.status(409).json({
-                error: "An account with this email already exists.",
-            });
-            return;
-        }
-
         const message =
-            err instanceof Error ? err.message : "Failed to register user.";
+            err instanceof Error ? err.message : "Something went wrong.";
         res.status(500).json({ error: message });
     }
 }
@@ -78,9 +73,12 @@ export async function credentialLogin(req: Request, res: Response) {
             return;
         }
 
-        const user = await UserModel.findOne({ email: value.email }).select(
-            "+password",
-        );
+        const [user] = await db
+            .select()
+            .from(usersTable)
+            .where(eq(usersTable.email, value.email))
+            .limit(1);
+
         if (!user || user.provider !== AuthProvider.email || !user.password) {
             res.status(401).json({ error: "Invalid email or password." });
             return;
@@ -92,7 +90,7 @@ export async function credentialLogin(req: Request, res: Response) {
             return;
         }
 
-        await createSession(req, res, user._id.toString());
+        await createSession(req, res, user.id);
 
         res.status(200).json({ user: serializeUser(user) });
     } catch (err) {
