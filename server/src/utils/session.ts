@@ -1,13 +1,12 @@
-import { randomUUID } from "node:crypto";
-import bcrypt from "bcrypt";
+import { createHash, randomUUID } from "node:crypto";
+import { and, eq, gt } from "drizzle-orm";
 import type { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { db } from "../config/db.js";
 import { sessionsTable } from "../schema/session.js";
 
-export const SESSION_COOKIE = "session";
+export const SESSION_COOKIE = "CP_TOKEN";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const TOKEN_HASH_ROUNDS = 10;
 
 function getJwtSecret(): string {
     const secret = process.env.JWT_SECRET;
@@ -17,8 +16,8 @@ function getJwtSecret(): string {
     return secret;
 }
 
-export async function hashToken(token: string): Promise<string> {
-    return bcrypt.hash(token, TOKEN_HASH_ROUNDS);
+export function hashToken(token: string): string {
+    return createHash("sha256").update(token).digest("hex");
 }
 
 export function signJwtToken(userId: string): string {
@@ -28,6 +27,34 @@ export function signJwtToken(userId: string): string {
     });
 }
 
+export function extractSessionToken(req: Request): string | null {
+    const cookieToken = req.cookies?.[SESSION_COOKIE];
+    return typeof cookieToken === "string" && cookieToken ? cookieToken : null;
+}
+
+export async function verifySessionToken(
+    token: string,
+): Promise<string | null> {
+    if (!token) {
+        return null;
+    }
+
+    const tokenHash = hashToken(token);
+
+    const [session] = await db
+        .select({ userId: sessionsTable.userId })
+        .from(sessionsTable)
+        .where(
+            and(
+                eq(sessionsTable.tokenHash, tokenHash),
+                gt(sessionsTable.expiresAt, new Date()),
+            ),
+        )
+        .limit(1);
+
+    return session?.userId ?? null;
+}
+
 export async function createSession(
     req: Request,
     res: Response,
@@ -35,7 +62,7 @@ export async function createSession(
 ): Promise<void> {
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
     const token = signJwtToken(userId);
-    const tokenHash = await hashToken(token);
+    const tokenHash = hashToken(token);
 
     await db.insert(sessionsTable).values({
         userId,

@@ -1,27 +1,15 @@
 import { eq } from "drizzle-orm";
 import type { Request, Response } from "express";
 import { db } from "../config/db.js";
-import { AuthProvider, usersTable, type User } from "../schema/user.js";
+import { AuthProvider, usersTable } from "../schema/user.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import { createSession } from "../utils/session.js";
+import { serializeUser } from "../utils/user.js";
 import {
     loginSchema,
     registerSchema,
     validateBody,
 } from "../validations/auth.validation.js";
-
-function serializeUser(user: User) {
-    return {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        provider: user.provider,
-        avatar: user.avatar,
-        isVerified: user.isVerified,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-    };
-}
 
 export async function credentialRegister(req: Request, res: Response) {
     try {

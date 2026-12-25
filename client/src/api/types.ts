@@ -6,6 +6,11 @@ export interface IRegisterUserPayload {
 
 export type ILoginUserPayload = Omit<IRegisterUserPayload, "name">;
 
+export interface IUpdateUserPayload {
+    name?: string;
+    avatar?: string;
+}
+
 export interface IUser {
     id: string;
     name: string;

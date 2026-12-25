@@ -1,4 +1,5 @@
 import Joi from "joi";
+export { validateBody } from "./validate.js";
 
 export type RegisterInput = {
     name: string;
@@ -55,21 +56,3 @@ export const loginSchema = Joi.object<LoginInput>({
         "string.empty": "Password is required.",
     }),
 });
-
-export function validateBody<T>(
-    schema: Joi.ObjectSchema<T>,
-    data: unknown,
-): { error: null; value: T } | { error: Record<string, string>; value: null } {
-    const { error, value } = schema.validate(data ?? {}, { abortEarly: false });
-    if (!error) {
-        return { error: null, value };
-    }
-
-    const errors: Record<string, string> = {};
-    for (const detail of error.details) {
-        const key = String(detail.path[0] ?? "body");
-        errors[key] ??= detail.message;
-    }
-
-    return { error: errors, value: null };
-}
