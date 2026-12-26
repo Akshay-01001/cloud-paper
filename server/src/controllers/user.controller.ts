@@ -6,6 +6,12 @@ import { serializeUser } from "../utils/user.js";
 import { updateUserSchema } from "../validations/user.validation.js";
 import { validateBody } from "../validations/validate.js";
 
+/**
+ * Returns the logged-in user.
+ * @param req - Express request.
+ * @param res - Express response.
+ * @returns Nothing.
+ */
 export async function getUser(req: Request, res: Response) {
     try {
         if (!req.userId) {
@@ -26,12 +32,17 @@ export async function getUser(req: Request, res: Response) {
 
         res.status(200).json({ user: serializeUser(user) });
     } catch (err) {
-        const message =
-            err instanceof Error ? err.message : "Failed to fetch user.";
-        res.status(500).json({ error: message });
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch user." });
     }
 }
 
+/**
+ * Updates the logged-in user's name or avatar.
+ * @param req - Express request.
+ * @param res - Express response.
+ * @returns Nothing.
+ */
 export async function updateUser(req: Request, res: Response) {
     try {
         if (!req.userId) {
@@ -66,8 +77,7 @@ export async function updateUser(req: Request, res: Response) {
 
         res.status(200).json({ user: serializeUser(updatedUser) });
     } catch (err) {
-        const message =
-            err instanceof Error ? err.message : "Failed to update user.";
-        res.status(500).json({ error: message });
+        console.error(err);
+        res.status(500).json({ error: "Failed to update user." });
     }
 }

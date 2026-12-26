@@ -1,8 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { extractSessionToken, verifySessionToken } from "../utils/session.js";
-
-const UUID_REGEX =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { getSessionUserId } from "../utils/session.js";
 
 declare global {
     namespace Express {
@@ -12,31 +9,29 @@ declare global {
     }
 }
 
+/**
+ * Allows only logged-in users and sets `req.userId`.
+ * @param req - Express request.
+ * @param res - Express response.
+ * @param next - Express next function.
+ * @returns Nothing.
+ */
 export async function requireAuth(
     req: Request,
     res: Response,
     next: NextFunction,
 ): Promise<void> {
     try {
-        const token = extractSessionToken(req);
-        if (!token) {
-            res.status(401).json({ error: "Unauthorized." });
-            return;
-        }
-
-        const userId = await verifySessionToken(token);
-        if (!userId || !UUID_REGEX.test(userId)) {
+        const userId = await getSessionUserId(req);
+        if (!userId) {
             res.status(401).json({ error: "Unauthorized." });
             return;
         }
 
         req.userId = userId;
-        return next();
+        next();
     } catch (err) {
-        const message =
-            err instanceof Error
-                ? err.message
-                : "Failed to authenticate request.";
-        res.status(500).json({ error: message });
+        console.error(err);
+        res.status(500).json({ error: "Failed to authenticate request." });
     }
 }

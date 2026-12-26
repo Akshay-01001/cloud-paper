@@ -10,6 +10,8 @@ export const pool = new Pool({
     max: 10,
 });
 
+pool.on("error", (err) => console.error("Database connection lost:", err));
+
 export const db = drizzle(pool, { schema });
 
 export async function connectDB(): Promise<void> {

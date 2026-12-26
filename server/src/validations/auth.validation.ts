@@ -1,5 +1,4 @@
 import Joi from "joi";
-export { validateBody } from "./validate.js";
 
 export type RegisterInput = {
     name: string;
@@ -13,7 +12,7 @@ export type LoginInput = {
 };
 
 const PASSWORD_REGEX =
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,72}$/;
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S+$/;
 
 const emailField = Joi.string()
     .trim()
@@ -36,14 +35,14 @@ export const registerSchema = Joi.object<RegisterInput>({
     email: emailField,
     password: Joi.string()
         .min(8)
-        .max(72)
+        .max(72, "utf8")
         .pattern(PASSWORD_REGEX)
         .required()
         .messages({
             "any.required": "Password is required.",
             "string.empty": "Password is required.",
             "string.min": "Password must be at least 8 characters.",
-            "string.max": "Password must be 72 characters or fewer.",
+            "string.max": "Password is too long.",
             "string.pattern.base":
                 "Password must include uppercase, lowercase, a number, and a special character with no spaces.",
         }),

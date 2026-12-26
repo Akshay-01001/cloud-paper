@@ -1,52 +1,38 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import type { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import { db } from "../config/db.js";
 import { sessionsTable } from "../schema/session.js";
 
-export const SESSION_COOKIE = "CP_TOKEN";
+const SESSION_COOKIE = "CP_TOKEN";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-function getJwtSecret(): string {
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-        throw new Error("JWT_SECRET is not set in server/.env");
-    }
-    return secret;
-}
-
-export function hashToken(token: string): string {
+/**
+ * Hashes a session token so the raw value is never stored.
+ * @param token - Raw session token.
+ * @returns The SHA-256 hash as hex.
+ */
+function hashToken(token: string): string {
     return createHash("sha256").update(token).digest("hex");
 }
 
-export function signJwtToken(userId: string): string {
-    return jwt.sign({ userId }, getJwtSecret(), {
-        expiresIn: "7d",
-        jwtid: randomUUID(),
-    });
-}
-
-export function extractSessionToken(req: Request): string | null {
-    const cookieToken = req.cookies?.[SESSION_COOKIE];
-    return typeof cookieToken === "string" && cookieToken ? cookieToken : null;
-}
-
-export async function verifySessionToken(
-    token: string,
-): Promise<string | null> {
-    if (!token) {
+/**
+ * Finds the user who owns the request's session cookie.
+ * @param req - Express request.
+ * @returns The user id, or null if the session is missing or expired.
+ */
+export async function getSessionUserId(req: Request): Promise<string | null> {
+    const token = req.cookies[SESSION_COOKIE];
+    if (typeof token !== "string") {
         return null;
     }
-
-    const tokenHash = hashToken(token);
 
     const [session] = await db
         .select({ userId: sessionsTable.userId })
         .from(sessionsTable)
         .where(
             and(
-                eq(sessionsTable.tokenHash, tokenHash),
+                eq(sessionsTable.tokenHash, hashToken(token)),
                 gt(sessionsTable.expiresAt, new Date()),
             ),
         )
@@ -55,20 +41,26 @@ export async function verifySessionToken(
     return session?.userId ?? null;
 }
 
+/**
+ * Saves a new session and sets its cookie on the response.
+ * @param req - Express request.
+ * @param res - Express response.
+ * @param userId - The user to log in.
+ * @returns Nothing.
+ */
 export async function createSession(
     req: Request,
     res: Response,
     userId: string,
 ): Promise<void> {
+    const token = randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-    const token = signJwtToken(userId);
-    const tokenHash = hashToken(token);
 
     await db.insert(sessionsTable).values({
         userId,
-        tokenHash,
-        userAgent: req.get("user-agent") ?? null,
-        ip: req.ip ?? null,
+        tokenHash: hashToken(token),
+        userAgent: req.get("user-agent"),
+        ip: req.ip,
         expiresAt,
     });
 
@@ -76,7 +68,6 @@ export async function createSession(
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        path: "/",
         expires: expiresAt,
     });
 }
