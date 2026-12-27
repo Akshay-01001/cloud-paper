@@ -26,7 +26,7 @@ export function CtaBanner() {
                         className="border-on-primary/35 bg-transparent text-on-primary hover:bg-on-primary/10"
                         asChild
                     >
-                        <a href="/editor">Open the live demo</a>
+                        <a href="/docs">Open the live demo</a>
                     </Button>
                 </div>
             </div>

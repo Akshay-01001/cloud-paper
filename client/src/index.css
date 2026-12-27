@@ -76,6 +76,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --bg: #120f16;
     --surface: #191621;
     --surface-muted: #251f2d;

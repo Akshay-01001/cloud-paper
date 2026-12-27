@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HocuspocusProvider } from "@hocuspocus/provider";
 import * as Y from "yjs";
 
@@ -10,12 +10,20 @@ type Collaboration = {
     provider: HocuspocusProvider;
 };
 
+/**
+ * Connects to a shared document.
+ * Opened documents stay in memory, so switching pages keeps their text.
+ * @param documentId - The document to open.
+ * @returns The document, its connection, and the connection status.
+ */
 export function useCollaboration(documentId: string) {
+    const openDocs = useRef(new Map<string, Y.Doc>());
     const [collab, setCollab] = useState<Collaboration | null>(null);
     const [status, setStatus] = useState("connecting");
 
     useEffect(() => {
-        const ydoc = new Y.Doc();
+        const ydoc = openDocs.current.get(documentId) ?? new Y.Doc();
+        openDocs.current.set(documentId, ydoc);
         const provider = new HocuspocusProvider({
             url: HOCUSPOCUS_URL,
             name: documentId,
@@ -27,7 +35,6 @@ export function useCollaboration(documentId: string) {
 
         return () => {
             provider.destroy();
-            ydoc.destroy();
             setCollab(null);
         };
     }, [documentId]);

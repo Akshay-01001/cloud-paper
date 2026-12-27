@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { authRouter } from "./routes/auth.routes.js";
+import { documentRouter } from "./routes/document.routes.js";
 import { userRouter } from "./routes/user.routes.js";
 
 /**
@@ -23,6 +24,7 @@ export function createApp() {
 
     app.use("/api/auth", authRouter);
     app.use("/api/user", userRouter);
+    app.use("/api/docs", documentRouter);
     app.use(errorHandler);
 
     return app;

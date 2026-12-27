@@ -7,26 +7,20 @@ import axios, {
 const apiClient = axios.create({
     baseURL: import.meta.env.VITE_API_URL ?? "",
     withCredentials: true,
+    timeout: 15000,
     headers: {
         "Content-Type": "application/json",
     },
 });
 
-const EXCLUDED_REQUESTS = ["/api/auth/login", "/api/auth/register"];
-
 apiClient.interceptors.response.use(
     (response) => response,
     (error: AxiosError) => {
-        const url = error.config?.url;
-        const isExcluded = url ? EXCLUDED_REQUESTS.includes(url) : false;
-
         if (
             error.response?.status === 401 &&
-            !isExcluded &&
-            typeof window !== "undefined" &&
-            window.location.pathname !== "/"
+            window.location.pathname.startsWith("/docs")
         ) {
-            window.location.assign("/");
+            window.location.assign("/sign-in");
         }
 
         return Promise.reject(error);

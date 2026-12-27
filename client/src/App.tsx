@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { GuestRoute } from "@/components/auth/GuestRoute";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { SignInPage } from "@/pages/auth/SignInPage";
 import { SignUpPage } from "@/pages/auth/SignUpPage";
+import { DocumentsPage } from "@/pages/documents/DocumentsPage";
 import { EditorPage } from "@/pages/editor/EditorPage";
 import { HomePage } from "@/pages/marketing/HomePage";
 
-const APP_PATHS = new Set(["/", "/sign-in", "/sign-up", "/editor"]);
+const APP_PATHS = new Set(["/", "/sign-in", "/sign-up", "/docs"]);
 
 function normalizePath(pathname: string) {
     if (pathname.length > 1 && pathname.endsWith("/")) {
@@ -17,6 +20,21 @@ function getPathname() {
     return typeof window === "undefined"
         ? "/"
         : normalizePath(window.location.pathname);
+}
+
+/**
+ * Picks the page a visitor sees.
+ * @param pathname - The current path.
+ * @returns The sign-up, sign-in or home page.
+ */
+function getGuestPage(pathname: string) {
+    if (pathname === "/sign-up") {
+        return <SignUpPage />;
+    }
+    if (pathname === "/sign-in") {
+        return <SignInPage />;
+    }
+    return <HomePage />;
 }
 
 export default function App() {
@@ -92,17 +110,19 @@ export default function App() {
         };
     }, []);
 
-    if (pathname === "/sign-up") {
-        return <SignUpPage />;
+    if (pathname === "/docs" || pathname.startsWith("/docs/")) {
+        const docId = pathname.split("/")[2];
+
+        return (
+            <ProtectedRoute>
+                {docId ? (
+                    <EditorPage key={docId} docId={docId} />
+                ) : (
+                    <DocumentsPage />
+                )}
+            </ProtectedRoute>
+        );
     }
 
-    if (pathname === "/sign-in") {
-        return <SignInPage />;
-    }
-
-    if (pathname === "/editor") {
-        return <EditorPage />;
-    }
-
-    return <HomePage />;
+    return <GuestRoute>{getGuestPage(pathname)}</GuestRoute>;
 }

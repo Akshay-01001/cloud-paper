@@ -5,6 +5,7 @@ import {
     type Collaborator,
 } from "@/components/Editor/CollaboratorAvatars";
 import { DocumentStatus } from "@/components/Editor/DocumentStatus";
+import { ModeToggle } from "@/components/Editor/ModeToggle";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import { Button } from "@/components/ui/button";
 
@@ -13,6 +14,8 @@ type EditorHeaderProps = {
     statusLabel?: string;
     backHref?: string;
     collaborators?: readonly Collaborator[];
+    isEditing: boolean;
+    onEditingChange: (isEditing: boolean) => void;
 };
 
 export function EditorHeader({
@@ -20,6 +23,8 @@ export function EditorHeader({
     statusLabel = "All changes saved",
     backHref = "/",
     collaborators,
+    isEditing,
+    onEditingChange,
 }: EditorHeaderProps) {
     return (
         <header className="flex h-14 w-full items-center justify-between gap-4 border-b border-border bg-header px-3 sm:px-4">
@@ -51,6 +56,8 @@ export function EditorHeader({
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+                <ModeToggle isEditing={isEditing} onChange={onEditingChange} />
+
                 <CollaboratorAvatars
                     collaborators={collaborators}
                     className="hidden sm:flex sm:pr-1"

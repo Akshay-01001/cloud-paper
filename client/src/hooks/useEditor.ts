@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useEditor } from "@tiptap/react";
 import {
     createExtensions,
@@ -10,6 +10,11 @@ type UseDocumentEditorOptions = CreateExtensionsOptions & {
     editable?: boolean;
 };
 
+/**
+ * Creates the text editor for a document.
+ * @param options - The document, connection, user, and whether it can be edited.
+ * @returns The editor.
+ */
 export function useDocumentEditor({
     content = "",
     editable = true,
@@ -23,17 +28,23 @@ export function useDocumentEditor({
         [ydoc, provider, user, placeholder],
     );
 
-    return useEditor(
+    const editor = useEditor(
         {
             extensions,
             content: ydoc ? undefined : content,
             editable,
             editorProps: {
                 attributes: {
-                    class: "tiptap min-h-[520px] rounded-2xl border border-border bg-surface px-6 py-8 sm:px-10 sm:py-10 leading-7 text-ink shadow-xs focus:outline-none focus:ring-2 focus:ring-ring/40",
+                    class: "tiptap shrink-0 grow px-6 py-6 leading-7 text-ink focus:outline-none",
                 },
             },
         },
         [ydoc, provider],
     );
+
+    useEffect(() => {
+        editor?.setEditable(editable);
+    }, [editor, editable]);
+
+    return editor;
 }
