@@ -1,41 +1,54 @@
-import { ArrowLeft, Download, GitCommitHorizontal } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Download, GitCommitHorizontal, Pencil } from "lucide-react";
+import { renameDocument } from "@/api/apiFunctions";
+import type { DocAccess, IDocument } from "@/api/types";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import {
-    CollaboratorAvatars,
-    type Collaborator,
-} from "@/components/Editor/CollaboratorAvatars";
+import { LockButton } from "@/components/documents/LockButton";
+import { CollaboratorAvatars } from "@/components/Editor/CollaboratorAvatars";
 import { DocumentStatus } from "@/components/Editor/DocumentStatus";
 import { ModeToggle } from "@/components/Editor/ModeToggle";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import { Button } from "@/components/ui/button";
+import { RenameForm } from "@/components/ui/rename-form";
+import { cn } from "@/lib/utils";
 
 type EditorHeaderProps = {
-    title?: string;
-    statusLabel?: string;
-    backHref?: string;
-    collaborators?: readonly Collaborator[];
+    document: IDocument | null;
+    access: DocAccess | null;
+    canEdit: boolean;
     isEditing: boolean;
     onEditingChange: (isEditing: boolean) => void;
+    onDocumentChange: (document: IDocument) => void;
+    onError: (message: string) => void;
 };
 
+/**
+ * Top bar of the editor, with the title, lock button and document mode.
+ * @param props - The document, the user's access, and the change handlers.
+ * @returns The header.
+ */
 export function EditorHeader({
-    title = "Q1 product launch plan",
-    statusLabel = "All changes saved",
-    backHref = "/",
-    collaborators,
+    document,
+    access,
+    canEdit,
     isEditing,
     onEditingChange,
+    onDocumentChange,
+    onError,
 }: EditorHeaderProps) {
+    const [isRenaming, setIsRenaming] = useState(false);
+    const showRenameForm = isRenaming && canEdit;
+
     return (
-        <header className="flex h-14 w-full items-center justify-between gap-4 border-b border-border bg-header px-3 sm:px-4">
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+        <header className="flex min-h-14 w-full items-center justify-between gap-4 border-b border-border bg-header px-3 sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                 <Button
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 shrink-0 text-ink-muted hover:text-ink"
                     asChild
                 >
-                    <a href={backHref} aria-label="Back to documents">
+                    <a href="/docs" aria-label="Back to documents">
                         <ArrowLeft className="h-4 w-4" />
                     </a>
                 </Button>
@@ -44,24 +57,77 @@ export function EditorHeader({
                     showWordmark={false}
                     size="sm"
                     ringClassName="ring-header"
-                    className="shrink-0"
+                    className="hidden shrink-0 sm:inline-flex"
                 />
 
-                <div className="flex min-w-0 flex-col">
-                    <h1 className="truncate text-sm leading-tight font-semibold text-ink">
-                        {title}
-                    </h1>
-                    <DocumentStatus label={statusLabel} />
-                </div>
+                {document && showRenameForm && (
+                    <div className="flex max-w-md min-w-0 flex-1 py-2">
+                        <RenameForm
+                            label="Document title"
+                            title={document.title}
+                            onSave={async (title) => {
+                                const data = await renameDocument(
+                                    document.id,
+                                    title,
+                                );
+                                onDocumentChange(data.document);
+                                setIsRenaming(false);
+                            }}
+                            onCancel={() => setIsRenaming(false)}
+                        />
+                    </div>
+                )}
+
+                {document && !showRenameForm && (
+                    <>
+                        <div className="flex min-w-0 flex-col">
+                            <h1 className="truncate text-sm leading-tight font-semibold text-ink">
+                                {document.title}
+                            </h1>
+                            <DocumentStatus />
+                        </div>
+                        {canEdit && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 shrink-0 text-ink-muted hover:text-ink"
+                                aria-label="Rename document"
+                                title="Rename document"
+                                onClick={() => setIsRenaming(true)}
+                            >
+                                <Pencil />
+                            </Button>
+                        )}
+                    </>
+                )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-                <ModeToggle isEditing={isEditing} onChange={onEditingChange} />
+            <div
+                className={cn(
+                    "shrink-0 items-center gap-2 sm:flex sm:gap-2.5",
+                    showRenameForm ? "hidden" : "flex",
+                )}
+            >
+                {document && (
+                    <ModeToggle
+                        isEditing={isEditing}
+                        canEdit={canEdit}
+                        onChange={onEditingChange}
+                    />
+                )}
 
-                <CollaboratorAvatars
-                    collaborators={collaborators}
-                    className="hidden sm:flex sm:pr-1"
-                />
+                <CollaboratorAvatars className="hidden sm:flex sm:pr-1" />
+
+                {document && access === "owner" && (
+                    <LockButton
+                        variant="outline"
+                        className="rounded-xl"
+                        document={document}
+                        onChanged={onDocumentChange}
+                        onError={onError}
+                    />
+                )}
 
                 <ThemeToggleButton />
 
@@ -70,7 +136,7 @@ export function EditorHeader({
                     variant="outline"
                     size="icon"
                     aria-label="Export document"
-                    className="rounded-xl"
+                    className="hidden rounded-xl sm:inline-flex"
                 >
                     <Download className="h-4 w-4" />
                 </Button>
@@ -85,10 +151,11 @@ export function EditorHeader({
 
                 <Button
                     type="button"
+                    aria-label="Save version"
                     className="h-9 rounded-xl px-3 text-sm font-semibold sm:px-4"
                 >
                     <GitCommitHorizontal className="h-4 w-4" />
-                    <span className="hidden sm:inline">Save version</span>
+                    <span className="hidden lg:inline">Save version</span>
                 </Button>
             </div>
         </header>

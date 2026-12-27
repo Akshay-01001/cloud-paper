@@ -13,17 +13,21 @@ declare global {
     namespace Express {
         interface Request {
             docId?: string;
+            docAccess?: DocAccess;
         }
     }
 }
 
+export type DocAccess = DocumentPermission | "owner";
+
 /**
- * Allows only the document's owner and members with the needed permission, and sets `req.docId`.
+ * Allows only users with the needed access to the document, and sets `req.docId` and `req.docAccess`.
+ * The owner has full access. Nobody can edit a locked document.
  * Use it after `requireAuth`, on routes with a `:docId` param.
- * @param needed - The permission the route needs, "read" or "edit".
+ * @param needed - The access the route needs: "read", "edit" or "owner".
  * @returns The middleware.
  */
-export function requireDocAccess(needed: DocumentPermission) {
+export function requireDocAccess(needed: DocAccess) {
     return async (
         req: Request,
         res: Response,
@@ -46,6 +50,7 @@ export function requireDocAccess(needed: DocumentPermission) {
             const [document] = await db
                 .select({
                     ownerId: documentsTable.ownerId,
+                    isLocked: documentsTable.isLocked,
                     permission: documentMembersTable.permission,
                 })
                 .from(documentsTable)
@@ -70,6 +75,13 @@ export function requireDocAccess(needed: DocumentPermission) {
                 return;
             }
 
+            if (!isOwner && needed === "owner") {
+                res.status(403).json({
+                    error: "Only the document owner can do this.",
+                });
+                return;
+            }
+
             if (
                 !isOwner &&
                 needed === DocumentPermission.edit &&
@@ -81,7 +93,17 @@ export function requireDocAccess(needed: DocumentPermission) {
                 return;
             }
 
+            if (needed === DocumentPermission.edit && document.isLocked) {
+                res.status(423).json({
+                    error: "This document is locked. The owner must unlock it before it can be edited.",
+                });
+                return;
+            }
+
             req.docId = value.docId;
+            req.docAccess = isOwner
+                ? "owner"
+                : (document.permission ?? undefined);
             next();
         } catch (err) {
             console.error(err);

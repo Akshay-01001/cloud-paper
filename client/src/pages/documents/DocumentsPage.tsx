@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getDocuments } from "@/api/apiFunctions";
-import type { IDocumentsResponse } from "@/api/types";
+import type { IDocument, IDocumentsResponse } from "@/api/types";
 import { FormError } from "@/components/auth/FormError";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { DocumentList } from "@/components/documents/DocumentList";
@@ -16,7 +16,7 @@ import { getFormErrors } from "@/utils/formErrors";
  */
 export function DocumentsPage() {
     const [page, setPage] = useState(1);
-    const [retryCount, setRetryCount] = useState(0);
+    const [reloadCount, setReloadCount] = useState(0);
     const [data, setData] = useState<IDocumentsResponse | null>(null);
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(true);
@@ -36,7 +36,36 @@ export function DocumentsPage() {
         }
 
         loadDocuments();
-    }, [page, retryCount]);
+    }, [page, reloadCount]);
+
+    /**
+     * Shows a renamed, locked or unlocked document in the list.
+     * @param changed - The updated document.
+     * @returns Nothing.
+     */
+    function handleChanged(changed: IDocument) {
+        setData(
+            (prev) =>
+                prev && {
+                    ...prev,
+                    documents: prev.documents.map((document) =>
+                        document.id === changed.id ? changed : document,
+                    ),
+                },
+        );
+    }
+
+    /**
+     * Reloads the list, going back a page if this one is now empty.
+     * @returns Nothing.
+     */
+    function handleDeleted() {
+        if (data?.documents.length === 1 && page > 1) {
+            setPage(page - 1);
+        } else {
+            setReloadCount((prev) => prev + 1);
+        }
+    }
 
     const totalPages = data?.pagination.totalPages ?? 0;
 
@@ -56,7 +85,7 @@ export function DocumentsPage() {
                         <FormError id="documents-error" message={error} />
                         <Button
                             variant="outline"
-                            onClick={() => setRetryCount((prev) => prev + 1)}
+                            onClick={() => setReloadCount((prev) => prev + 1)}
                         >
                             Try again
                         </Button>
@@ -81,7 +110,11 @@ export function DocumentsPage() {
                 )}
 
                 {!error && data && data.documents.length > 0 && (
-                    <DocumentList documents={data.documents} />
+                    <DocumentList
+                        documents={data.documents}
+                        onChanged={handleChanged}
+                        onDeleted={handleDeleted}
+                    />
                 )}
 
                 {!error && totalPages > 1 && (

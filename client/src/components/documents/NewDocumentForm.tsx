@@ -29,7 +29,7 @@ export function NewDocumentForm() {
 
         try {
             const { document } = await createDocument({ title });
-            navigate(`/docs/${document.id}`, { title: document.title });
+            navigate(`/docs/${document.id}`);
         } catch (error) {
             const errors = getFormErrors(error);
             setError(errors.title || errors.form);

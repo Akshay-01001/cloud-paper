@@ -16,6 +16,7 @@ export const documentsTable = pgTable("documents", {
         .notNull()
         .references(() => usersTable.id, { onDelete: "cascade" }),
     isPrivate: boolean("is_private").notNull().default(true),
+    isLocked: boolean("is_locked").notNull().default(false),
     isDeleted: boolean("is_deleted").notNull().default(false),
     deletedBy: uuid("deleted_by").references(() => usersTable.id, {
         onDelete: "set null",

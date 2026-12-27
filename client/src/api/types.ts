@@ -32,6 +32,7 @@ export interface IDocument {
     totalPages: number;
     ownerId: string;
     isPrivate: boolean;
+    isLocked: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -42,6 +43,16 @@ export interface ICreateDocumentPayload {
 
 export interface IDocumentResponse {
     document: IDocument;
+}
+
+export type DocAccess = "owner" | "edit" | "read";
+
+export interface IDocumentDetailsResponse extends IDocumentResponse {
+    access: DocAccess;
+}
+
+export interface IDeleteDocumentResponse {
+    deletedDocId: string;
 }
 
 export interface IDocumentsResponse {
@@ -85,4 +96,15 @@ export interface IPageResponse {
 
 export interface IDeletePageResponse {
     deletedPageIds: string[];
+}
+
+export interface IUpdatePagePayload {
+    title?: string;
+    pageType?: string;
+    parentPageId?: string | null;
+}
+
+export interface IReorderPagesPayload {
+    parentPageId: string | null;
+    pageIds: string[];
 }

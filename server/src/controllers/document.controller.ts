@@ -6,6 +6,7 @@ import { documentPagesTable } from "../schema/documentPage.js";
 import {
     createDocumentSchema,
     listDocumentsSchema,
+    updateDocumentSchema,
 } from "../validations/document.validation.js";
 import { validateBody } from "../validations/validate.js";
 import { pageFields } from "./page.controller.js";
@@ -18,6 +19,7 @@ const documentFields = {
     totalPages: documentsTable.totalPages,
     ownerId: documentsTable.ownerId,
     isPrivate: documentsTable.isPrivate,
+    isLocked: documentsTable.isLocked,
     createdAt: documentsTable.createdAt,
     updatedAt: documentsTable.updatedAt,
 };
@@ -120,4 +122,160 @@ export async function getDocuments(req: Request, res: Response) {
         console.error(err);
         res.status(500).json({ error: "Failed to fetch documents." });
     }
+}
+
+/**
+ * Returns one document and the user's access to it.
+ * @param req - Express request.
+ * @param res - Express response.
+ * @returns Nothing.
+ */
+export async function getDocument(req: Request, res: Response) {
+    try {
+        const { docId } = req;
+        if (!docId) {
+            res.status(404).json({ error: "Document not found." });
+            return;
+        }
+
+        const [document] = await db
+            .select(documentFields)
+            .from(documentsTable)
+            .where(
+                and(
+                    eq(documentsTable.id, docId),
+                    eq(documentsTable.isDeleted, false),
+                ),
+            );
+        if (!document) {
+            res.status(404).json({ error: "Document not found." });
+            return;
+        }
+
+        res.status(200).json({ document, access: req.docAccess });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to fetch document." });
+    }
+}
+
+/**
+ * Renames a document.
+ * @param req - Express request.
+ * @param res - Express response.
+ * @returns Nothing.
+ */
+export async function updateDocument(req: Request, res: Response) {
+    try {
+        const { docId } = req;
+        if (!docId) {
+            res.status(404).json({ error: "Document not found." });
+            return;
+        }
+
+        const { error, value } = validateBody(updateDocumentSchema, req.body);
+        if (error) {
+            res.status(400).json({ error });
+            return;
+        }
+
+        const [document] = await db
+            .update(documentsTable)
+            .set({ title: value.title })
+            .where(
+                and(
+                    eq(documentsTable.id, docId),
+                    eq(documentsTable.isDeleted, false),
+                ),
+            )
+            .returning(documentFields);
+        if (!document) {
+            res.status(404).json({ error: "Document not found." });
+            return;
+        }
+
+        res.status(200).json({ document });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to update document." });
+    }
+}
+
+/**
+ * Marks a document as deleted.
+ * @param req - Express request.
+ * @param res - Express response.
+ * @returns Nothing.
+ */
+export async function deleteDocument(req: Request, res: Response) {
+    try {
+        const { docId } = req;
+        if (!docId) {
+            res.status(404).json({ error: "Document not found." });
+            return;
+        }
+
+        const [document] = await db
+            .update(documentsTable)
+            .set({
+                isDeleted: true,
+                deletedBy: req.userId,
+                deletedAt: new Date(),
+            })
+            .where(
+                and(
+                    eq(documentsTable.id, docId),
+                    eq(documentsTable.isDeleted, false),
+                ),
+            )
+            .returning({ id: documentsTable.id });
+        if (!document) {
+            res.status(404).json({ error: "Document not found." });
+            return;
+        }
+
+        res.status(200).json({ deletedDocId: document.id });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Failed to delete document." });
+    }
+}
+
+/**
+ * Creates the handler that locks or unlocks a document.
+ * @param isLocked - True to lock the document, false to unlock it.
+ * @returns The Express handler.
+ */
+export function setDocumentLock(isLocked: boolean) {
+    return async (req: Request, res: Response) => {
+        try {
+            const { docId } = req;
+            if (!docId) {
+                res.status(404).json({ error: "Document not found." });
+                return;
+            }
+
+            const [document] = await db
+                .update(documentsTable)
+                .set({ isLocked })
+                .where(
+                    and(
+                        eq(documentsTable.id, docId),
+                        eq(documentsTable.isDeleted, false),
+                    ),
+                )
+                .returning(documentFields);
+            if (!document) {
+                res.status(404).json({ error: "Document not found." });
+                return;
+            }
+
+            res.status(200).json({ document });
+        } catch (err) {
+            console.error(err);
+            res.status(500).json({
+                error: `Failed to ${isLocked ? "lock" : "unlock"} document.`,
+            });
+        }
+    };
 }

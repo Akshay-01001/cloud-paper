@@ -81,7 +81,7 @@ export default function App() {
             }
 
             const nextPath = normalizePath(url.pathname);
-            if (!APP_PATHS.has(nextPath)) {
+            if (!APP_PATHS.has(nextPath) && !nextPath.startsWith("/docs/")) {
                 return;
             }
 

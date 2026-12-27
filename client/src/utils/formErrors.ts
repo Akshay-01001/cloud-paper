@@ -21,3 +21,12 @@ export function getFormErrors(error: unknown): FormErrors {
     }
     return { form: apiError || "Something went wrong. Please try again." };
 }
+
+/**
+ * Picks one message to show for a failed API request.
+ * @param error - The error thrown by the request.
+ * @returns The first error message.
+ */
+export function getErrorMessage(error: unknown): string {
+    return Object.values(getFormErrors(error))[0];
+}
