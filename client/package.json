@@ -35,6 +35,8 @@
         "clsx": "^2.1.1",
         "lucide-react": "^1.94.0",
         "react": "^19.3.0",
+        "react-dnd": "^16.0.1",
+        "react-dnd-html5-backend": "^16.0.1",
         "react-dom": "^19.3.0",
         "tailwind-merge": "^3.7.3",
         "yjs": "^13.6.33"
