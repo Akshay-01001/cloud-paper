@@ -1,11 +1,6 @@
 import Joi from "joi";
 
-export type DocumentPagesParams = {
-    docId: string;
-};
-
 export type DeletePageParams = {
-    docId: string;
     pageId: string;
 };
 
@@ -14,16 +9,7 @@ export type CreatePageInput = {
     parentPageId: string | null;
 };
 
-const docIdField = Joi.string().uuid().required().messages({
-    "*": "Invalid document id.",
-});
-
-export const documentPagesParamsSchema = Joi.object<DocumentPagesParams>({
-    docId: docIdField,
-});
-
 export const deletePageParamsSchema = Joi.object<DeletePageParams>({
-    docId: docIdField,
     pageId: Joi.string().uuid().required().messages({
         "*": "Invalid page id.",
     }),

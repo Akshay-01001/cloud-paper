@@ -5,7 +5,6 @@ import { documentsTable } from "../schema/document.js";
 import { documentPagesTable } from "../schema/documentPage.js";
 import { buildPageTree } from "../utils/page.js";
 import {
-    documentPagesParamsSchema,
     createPageSchema,
     deletePageParamsSchema,
 } from "../validations/page.validation.js";
@@ -26,20 +25,18 @@ export const pageFields = {
 };
 
 /**
- * Finds the user's document and locks it, so its pages change one request at a time.
+ * Finds a document and locks it, so its pages change one request at a time.
  * @param tx - The open transaction.
  * @param docId - The document id.
- * @param userId - The logged-in user's id.
  * @returns The document's page count, or undefined if not found.
  */
-async function lockDocument(tx: Transaction, docId: string, userId: string) {
+async function lockDocument(tx: Transaction, docId: string) {
     const [document] = await tx
         .select({ totalPages: documentsTable.totalPages })
         .from(documentsTable)
         .where(
             and(
                 eq(documentsTable.id, docId),
-                eq(documentsTable.ownerId, userId),
                 eq(documentsTable.isDeleted, false),
             ),
         )
@@ -56,31 +53,8 @@ async function lockDocument(tx: Transaction, docId: string, userId: string) {
  */
 export async function getPages(req: Request, res: Response) {
     try {
-        if (!req.userId) {
-            res.status(401).json({ error: "Unauthorized." });
-            return;
-        }
-
-        const { error, value } = validateBody(
-            documentPagesParamsSchema,
-            req.params,
-        );
-        if (error) {
-            res.status(400).json({ error });
-            return;
-        }
-
-        const [document] = await db
-            .select({ id: documentsTable.id })
-            .from(documentsTable)
-            .where(
-                and(
-                    eq(documentsTable.id, value.docId),
-                    eq(documentsTable.ownerId, req.userId),
-                    eq(documentsTable.isDeleted, false),
-                ),
-            );
-        if (!document) {
+        const { docId } = req;
+        if (!docId) {
             res.status(404).json({ error: "Document not found." });
             return;
         }
@@ -90,7 +64,7 @@ export async function getPages(req: Request, res: Response) {
             .from(documentPagesTable)
             .where(
                 and(
-                    eq(documentPagesTable.docId, value.docId),
+                    eq(documentPagesTable.docId, docId),
                     eq(documentPagesTable.isDeleted, false),
                 ),
             )
@@ -111,29 +85,22 @@ export async function getPages(req: Request, res: Response) {
  */
 export async function createPage(req: Request, res: Response) {
     try {
-        const { userId } = req;
-        if (!userId) {
+        const { userId, docId } = req;
+        if (!userId || !docId) {
             res.status(401).json({ error: "Unauthorized." });
             return;
         }
 
-        const params = validateBody(documentPagesParamsSchema, req.params);
-        if (params.error) {
-            res.status(400).json({ error: params.error });
+        const { error, value } = validateBody(createPageSchema, req.body);
+        if (error) {
+            res.status(400).json({ error });
             return;
         }
 
-        const body = validateBody(createPageSchema, req.body);
-        if (body.error) {
-            res.status(400).json({ error: body.error });
-            return;
-        }
-
-        const { docId } = params.value;
-        const { title, parentPageId } = body.value;
+        const { title, parentPageId } = value;
 
         const result = await db.transaction(async (tx) => {
-            const document = await lockDocument(tx, docId, userId);
+            const document = await lockDocument(tx, docId);
             if (!document) {
                 return { error: "Document not found." };
             }
@@ -206,25 +173,24 @@ export async function createPage(req: Request, res: Response) {
  */
 export async function deletePage(req: Request, res: Response) {
     try {
-        const { userId } = req;
-        if (!userId) {
+        const { userId, docId } = req;
+        if (!userId || !docId) {
             res.status(401).json({ error: "Unauthorized." });
             return;
         }
 
-        const { error, value } = validateBody(
-            deletePageParamsSchema,
-            req.params,
-        );
+        const { error, value } = validateBody(deletePageParamsSchema, {
+            pageId: req.params.pageId,
+        });
         if (error) {
             res.status(400).json({ error });
             return;
         }
 
-        const { docId, pageId } = value;
+        const { pageId } = value;
 
         const result = await db.transaction(async (tx) => {
-            const document = await lockDocument(tx, docId, userId);
+            const document = await lockDocument(tx, docId);
             if (!document) {
                 return { status: 404, error: "Document not found." };
             }

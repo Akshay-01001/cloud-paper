@@ -4,6 +4,10 @@ export type CreateDocumentInput = {
     title: string;
 };
 
+export type DocParams = {
+    docId: string;
+};
+
 export type ListDocumentsInput = {
     page: number;
 };
@@ -14,6 +18,12 @@ export const createDocumentSchema = Joi.object<CreateDocumentInput>({
         "string.base": "Title must be text.",
         "string.empty": "Title is required.",
         "string.max": "Title must be 255 characters or fewer.",
+    }),
+});
+
+export const docParamsSchema = Joi.object<DocParams>({
+    docId: Joi.string().uuid().required().messages({
+        "*": "Invalid document id.",
     }),
 });
 
