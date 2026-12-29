@@ -5,10 +5,8 @@
     "type": "module",
     "scripts": {
         "dev": "tsx watch src/index.ts",
-        "collab": "tsx watch src/hocuspocus.ts",
         "build": "tsc -p tsconfig.build.json",
         "start": "node dist/index.js",
-        "start:collab": "node dist/hocuspocus.js",
         "typecheck": "tsc --noEmit",
         "db:generate": "drizzle-kit generate",
         "db:migrate": "drizzle-kit migrate",
@@ -18,7 +16,6 @@
         "format:check": "prettier --check ."
     },
     "dependencies": {
-        "@hocuspocus/server": "^4.11.0",
         "bcrypt": "^6.0.0",
         "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",

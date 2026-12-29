@@ -31,12 +31,12 @@ services:
         restart: unless-stopped
 
     collab:
-        build: ./server
-        command: ["npm", "run", "start:collab"]
+        build: ./collab-server
         ports:
             - "1234:1234"
         environment:
-            COLLAB_PORT: 1234
+            PORT: 1234
+            CLIENT_URL: http://localhost:5173
             DATABASE_URL: postgresql://postgres:postgres@postgres:5432/cloud_paper
         depends_on:
             postgres:

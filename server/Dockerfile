@@ -16,5 +16,5 @@ RUN npm ci --omit=dev
 
 COPY --from=builder /app/dist ./dist
 
-EXPOSE 5000 1234
+EXPOSE 5000
 CMD ["npm", "run", "start"]

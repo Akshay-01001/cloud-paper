@@ -1,11 +1,12 @@
 # cloud-paper
 
-React (Vite + TypeScript) client and Express + Node (TypeScript) server with Hocuspocus collaboration.
+React (Vite + TypeScript) client, Express + Node (TypeScript) server, and a Hocuspocus collaboration server.
 
 ## Structure
 
 - `client/` — React + Vite + Tailwind CSS v4 + Tiptap frontend (`http://localhost:5173`)
-- `server/` — Express + Node REST API (`http://localhost:5000`) & Hocuspocus collaboration server (`ws://localhost:1234`)
+- `server/` — Express + Node REST API (`http://localhost:5000`)
+- `collab-server/` — Hocuspocus collaboration server (`ws://localhost:1234`)
 
 ## Running with Docker
 
@@ -22,14 +23,22 @@ Services:
 
 ## Running Locally
 
-### Server & Collab
+### Server
 
 ```bash
 cd server
 cp .env.example .env
 npm install
 npm run dev      # Express API on :5000
-npm run collab   # Hocuspocus WebSocket on :1234
+```
+
+### Collab Server
+
+```bash
+cd collab-server
+cp .env.example .env
+npm install
+npm run dev      # Hocuspocus WebSocket on :1234
 ```
 
 ### Client
